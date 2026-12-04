@@ -659,6 +659,10 @@ const KR_SENSEI_TERMS = [
   "교관님",
   "고문님",
   "주인님",
+  "주군님",
+  "주군",
+  "스승님",
+  "스승",
   "프로듀서",
   "달링",
   "어른",
@@ -861,6 +865,7 @@ export function matchesHomographPronounDirection(
 }
 
 const JP_TO_KR_TITLES: Array<[RegExp, string[]]> = [
+  [/キャスパリーグ/, ["카스팔루그님", "카스팔루그"]],
   [/連邦生徒会長/, ["총학생회장님", "총학생회장", "회장님"]],
   [/評議会長/, ["평의회장님", "평의회장"]],
   [/副生徒会長/, ["부학생회장님", "부학생회장"]],
@@ -1238,6 +1243,12 @@ export function extractKrAppellations(
         if (term === "초짜" && found.includes("초짜 선생님")) {
           continue;
         }
+        if (term === "주군" && found.includes("주군님")) {
+          continue;
+        }
+        if (term === "스승" && found.includes("스승님")) {
+          continue;
+        }
         if (term === "손님" && !matchedJpTerms.some((t) => /お客様|お客さん/.test(t))) {
           continue;
         }
@@ -1247,6 +1258,16 @@ export function extractKrAppellations(
         if (
           (term === "초짜 선생님" || term === "초짜" || term === "초ㅉ" || term === "쌩초보") &&
           !matchedJpTerms.some((t) => /素人|しろうと/.test(t))
+        ) {
+          continue;
+        }
+        if (
+          term === "그쪽" &&
+          (!matchedJpTerms.some((t) =>
+            /そちら|そっち|あなた|あんた|君|キミ|お前|おまえ|貴方|貴様/.test(t)
+          ) ||
+            found.some((f) => /선생/.test(f)) ||
+            /그쪽으로/.test(cleaned))
         ) {
           continue;
         }
@@ -1367,13 +1388,13 @@ export function extractKrAppellations(
         : escapeRegExp(stem);
     const actingGuard = target.id.startsWith("npc:gsc_president") ? "(?!\\s*대행)" : "";
     const re = new RegExp(
-      `(?<![가-힣])(?:(?:${krPrefixTitles})\\s+)?${stemPattern}${eventGuard}${interruptedGuard}(?:\\s*(?:${KR_HONORIFICS}))?${actingGuard}`,
+      `(?<![가-힣])(?:(?:${krPrefixTitles})\\s+)?${stemPattern}${eventGuard}${interruptedGuard}(?:(?:[….,~]+|\\.{2,})?\\s*(?:${KR_HONORIFICS}))?${actingGuard}`,
       "g"
     );
     const matches = krLine.match(re);
     if (matches) {
       for (const m of matches) {
-        const cleanMatch = m.replace(/\s*,\s+/g, " ").replace(/\s+/g, " ").trim();
+        const cleanMatch = m.replace(/\s*(?:[….,~]+|\.{2,})\s+/g, " ").replace(/\s+/g, " ").trim();
         const coveredByFuller = found.some(
           (f) => f !== cleanMatch && f.includes(cleanMatch)
         );
@@ -1423,6 +1444,17 @@ export function extractKrAppellations(
     !found.includes("정화조 같은 사람")
   ) {
     found.push("정화조 같은 사람");
+  }
+  if (matchedJpTerms.some((t) => /キャスパリーグ/.test(t))) {
+    for (const title of ["카스팔루그님", "카스팔루그"]) {
+      const re = new RegExp(
+        `(?<![가-힣])${escapeRegExp(title)}${KR_PARTICLE_LOOKAHEAD}`
+      );
+      if (re.test(krLine)) {
+        if (!found.includes(title)) found.push(title);
+        break;
+      }
+    }
   }
 
   return uniqueOrdered(found);
@@ -2477,6 +2509,8 @@ const ZH_SENSEI_TERMS = [
   "教官",
   "顧問",
   "主人",
+  "主公",
+  "師父",
   "那位大人",
   "大人",
   "前輩",
@@ -2496,6 +2530,7 @@ const ZH_SENSEI_TERMS = [
 ];
 
 const JP_TO_ZH_TITLES: Array<[RegExp, string[]]> = [
+  [/キャスパリーグ/, ["凱茜．帕魯格大人", "凱茜．帕魯格", "凱茜·帕魯格"]],
   [/連邦生徒会長/, ["聯邦學生會長", "總學生會長", "學生會長", "會長"]],
   [/評議会長/, ["評議會長", "會長"]],
   [/副生徒会長/, ["副學生會長", "副會長"]],
@@ -2904,6 +2939,15 @@ export function extractZhAppellations(
         } else {
           found.push(title);
         }
+        break;
+      }
+    }
+  }
+
+  if (matchedJpTerms.some((t) => /キャスパリーグ/.test(t))) {
+    for (const title of ["凱茜．帕魯格大人", "凱茜．帕魯格", "凱茜·帕魯格"]) {
+      if (zhLine.includes(title)) {
+        if (!found.includes(title)) found.push(title);
         break;
       }
     }

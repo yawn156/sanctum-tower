@@ -18,6 +18,7 @@ import {
   resolveWikiruToRoster,
 } from "./steps/04_parse_wikiru.js";
 import { fetchNpcIcons } from "./steps/04b_fetch_npc_icons.js";
+import { fetchNpcPortraits } from "./steps/04c_fetch_npc_portraits.js";
 import { fetchGameScripts } from "./steps/05_fetch_game_scripts.js";
 import { indexDialogues } from "./steps/05b_index_dialogues.js";
 import { extractMultilangAppellations } from "./steps/06_extract_multilang.js";
@@ -120,6 +121,12 @@ async function runMilestone1(refresh: boolean): Promise<void> {
   );
   console.log(
     `     NPC icons: ${iconStats.total} mapped (cached=${iconStats.cached}, fetched=${iconStats.fetched}, failed=${iconStats.failed})`
+  );
+
+  console.log("[M1] Step 04c: Caching Miraheze NPC full portraits...");
+  const portraitStats = await fetchNpcPortraits(resolved.characters, { refresh });
+  console.log(
+    `     NPC portraits: ${portraitStats.total} NPCs (cached=${portraitStats.cached}, fetched=${portraitStats.fetched}, missing=${portraitStats.missing}, failed=${portraitStats.failed})`
   );
 
   const now = new Date().toISOString();

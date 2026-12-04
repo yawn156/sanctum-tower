@@ -2689,3 +2689,126 @@ test("Reisa and Suzumi Magical Girl self-references extract Thermite Pink/White 
     ["테르밋 화이트"]
   );
 });
+
+test("Izuna (주군/主公) and Renge (스승님/스승/師父) Sensei terms extract cleanly", () => {
+  const izuna = makeChar({ id: "izuna", name: { jp: "イズナ", kr: "이즈나", en: "Izuna" } });
+  const renge = makeChar({ id: "renge", name: { jp: "レンゲ", kr: "렌게", en: "Renge" } });
+  const sensei = makeChar({
+    id: "special:sensei",
+    kind: "special",
+    name: { jp: "先生", kr: "선생님", en: "Sensei" },
+  });
+
+  assert.deepEqual(
+    extractKrAppellations("네!! 이즈나! 주군의 명을 받들어, 특별 임무를 수행하기 위해 도착했습니다!", {
+      speaker: izuna,
+      target: sensei,
+      matchedJpTerms: ["主殿"],
+    }),
+    ["주군"]
+  );
+  assert.deepEqual(
+    extractKrAppellations("스, 스승님?!", {
+      speaker: renge,
+      target: sensei,
+      matchedJpTerms: ["師匠"],
+    }),
+    ["스승님"]
+  );
+  assert.deepEqual(
+    extractKrAppellations("스승, 잠깐만요!", {
+      speaker: renge,
+      target: sensei,
+      matchedJpTerms: ["師匠"],
+    }),
+    ["스승"]
+  );
+
+  assert.deepEqual(
+    extractZhAppellations("伊樹菜奉主公之命，前來執行特殊任務！", {
+      speaker: izuna,
+      target: sensei,
+      matchedJpTerms: ["主殿"],
+    }),
+    ["主公"]
+  );
+  assert.deepEqual(
+    extractZhAppellations("師，師父！？", {
+      speaker: renge,
+      target: sensei,
+      matchedJpTerms: ["師匠"],
+    }),
+    ["師父"]
+  );
+});
+
+test("Hoshino->Yume paused honorific, Hoshino->Sensei 그쪽 guard, and Natsu->Kazusa Cath Palug", () => {
+  const hoshino = makeChar({ id: "hoshino", name: { jp: "ホシノ", kr: "호시노", en: "Hoshino" } });
+  const yume = makeChar({ id: "npc:yume", kind: "npc", name: { jp: "ユメ", kr: "유메", en: "Yume" } });
+  const sensei = makeChar({
+    id: "special:sensei",
+    kind: "special",
+    name: { jp: "先生", kr: "선생님", en: "Sensei" },
+  });
+  const natsu = makeChar({ id: "natsu", name: { jp: "ナツ", kr: "나츠", en: "Natsu" } });
+  const kazusa = makeChar({ id: "kazusa", name: { jp: "カズサ", kr: "카즈사", en: "Kazusa" } });
+
+  assert.deepEqual(
+    extractKrAppellations("유메…… 선배…….", {
+      speaker: hoshino,
+      target: yume,
+      matchedJpTerms: ["ユメ先輩"],
+    }),
+    ["유메 선배"]
+  );
+  assert.deepEqual(
+    extractKrAppellations("유메…… 선배……?", {
+      speaker: hoshino,
+      target: yume,
+      matchedJpTerms: ["ユメ先輩"],
+    }),
+    ["유메 선배"]
+  );
+
+  assert.deepEqual(
+    extractKrAppellations("자, 선생. 그쪽 좀 잡아줘.", {
+      speaker: hoshino,
+      target: sensei,
+      matchedJpTerms: ["先生"],
+    }),
+    ["선생"]
+  );
+  assert.deepEqual(
+    extractKrAppellations("아저씨는 오히려 그쪽으로 노력해야 할 타입이니까.", {
+      speaker: hoshino,
+      target: sensei,
+      matchedJpTerms: ["先生"],
+    }),
+    []
+  );
+
+  assert.deepEqual(
+    extractKrAppellations("……<카스팔루그>시니라!!!", {
+      speaker: natsu,
+      target: kazusa,
+      matchedJpTerms: ["キャスパリーグ"],
+    }),
+    ["카스팔루그"]
+  );
+  assert.deepEqual(
+    extractKrAppellations("사양할 거 없어, 카즈사. ...카스팔루그의 동료들.", {
+      speaker: natsu,
+      target: kazusa,
+      matchedJpTerms: ["カズサ", "キャスパリーグ"],
+    }),
+    ["카즈사", "카스팔루그"]
+  );
+  assert.deepEqual(
+    extractZhAppellations("……「凱茜．帕魯格」大人！！！", {
+      speaker: natsu,
+      target: kazusa,
+      matchedJpTerms: ["キャスパリーグ"],
+    }),
+    ["凱茜．帕魯格"]
+  );
+});
