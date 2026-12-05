@@ -1271,6 +1271,15 @@ export function extractKrAppellations(
         ) {
           continue;
         }
+        if (
+          term === "너" &&
+          (!matchedJpTerms.some((t) =>
+            /あなた|あんた|君|キミ|お前|おまえ|貴方|貴様|手前|そなた|御主|お主|おのし/.test(t)
+          ) ||
+            found.some((f) => /선생/.test(f)))
+        ) {
+          continue;
+        }
         found.push(term);
       }
     }

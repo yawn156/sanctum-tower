@@ -2786,6 +2786,25 @@ test("Hoshino->Yume paused honorific, Hoshino->Sensei 그쪽 guard, and Natsu->K
     }),
     []
   );
+  assert.deepEqual(
+    extractKrAppellations(
+      "흥. 그러는 미도리 너도 내가 '지나가던 선생님이 맞은 것 같아!'라고 외쳤더니 '그럼 플라이 스테이션은 무사한 거야?!'라고 물었잖아.",
+      {
+        speaker: hoshino,
+        target: sensei,
+        matchedJpTerms: ["先生"],
+      }
+    ),
+    ["선생님"]
+  );
+  assert.deepEqual(
+    extractKrAppellations("너는 대체 뭐야?", {
+      speaker: hoshino,
+      target: sensei,
+      matchedJpTerms: ["お前"],
+    }),
+    ["너"]
+  );
 
   assert.deepEqual(
     extractKrAppellations("……<카스팔루그>시니라!!!", {
